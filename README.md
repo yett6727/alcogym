@@ -33,7 +33,7 @@ the original branding.
 
 ## Recompiling
 
-A prebuilt `alcogym.xpi` is included in this folder or in releases tab. To rebuild it after changes:
+A prebuilt `alcogym.xpi` is included in this folder or signed in releases tab. To rebuild it after changes:
 
 ```sh
 zip -r -FS alcogym.xpi manifest.json content.js popup.html popup.css popup.js icons entrance_files entrance.html
@@ -43,3 +43,7 @@ zip -r -FS alcogym.xpi manifest.json content.js popup.html popup.css popup.js ic
 
 - `storage` — remembers the on/off switch.
 - Host access is limited to `algogym.ru`; the content script runs only there.
+
+## For dev
+
+The extension installed in firefox is in ~/.mozilla/firefox/???.deafult-esr/extensions
