@@ -75,6 +75,14 @@ h1 {
   outline-color: #ff6b6b;
 }
 
+#cat:checked + .slider {
+  background: var(--purple);
+}
+
+#cat:focus-visible + .slider {
+  outline-color: var(--purple-dark);
+}
+
 .switch-row b {
   display: block;
   font-size: 12px;

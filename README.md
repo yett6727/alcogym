@@ -7,6 +7,7 @@ A tiny Firefox extension that rebrands [algogym.ru](https://algogym.ru):
 4. The top bar in training always follows the screen
 5. Optional **Кринжовое программирование** mode: VS Code "[Ridiculous Coding](https://github.com/Merenut/RediculousCoding)"-style blips, booms, screen shake, newline animations, XP/levels and level-up fireworks
 6. A third **red** theme in algogym.ru's theme switcher: light → dark → red
+7. **Cat** 🐈 \*meow\*
 
 ## Load it
 

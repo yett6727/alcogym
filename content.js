@@ -1,7 +1,10 @@
 /* AlcoGym — rebrands algogym.ru in place. */
+
+import { catEnabled, startCatPatrol } from "./js/cat.js";
+
 (() => {
   "use strict";
-
+  
   const BEER = "🍺";
   const STYLE_ID = "alcogym-style";
 
@@ -1781,6 +1784,8 @@
     fixAuthIntro();
     enrichCatalog(document);
 
+    if (catEnabled) startCatPatrol();
+
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
@@ -1814,6 +1819,14 @@
       else disableCringe();
     }
 
+    if (changes.cat) {
+      if (changes.cat.newValue === true) {
+        if (enabled) startCatPatrol();
+      } else {
+        stopCatPatrol();
+      }
+    }
+
     if (!changes.enabled) return;
 
     if (changes.enabled.newValue !== false) {
@@ -1826,14 +1839,16 @@
   });
 
   api.storage.local
-    .get({ enabled: true, cringe: false })
-    .then(({ enabled: stored, cringe: cringeStored }) => {
+    .get({ enabled: true, cringe: false, cat: true })
+    .then(({ enabled: stored, cringe: cringeStored, cat: catStored }) => {
       enabled = stored !== false;
+      catEnabled = catStored !== false;
       if (enabled) start();
       if (cringeStored === true) enableCringe();
     })
     .catch(() => {
       enabled = true;
+      catEnabled = true;
       start();
     });
 })();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AlcoGym",
-  "version": "2.2.0",
+  "version": "3.2.0",
   "description": "Turns AlgoGym into AlcoGym",
   "browser_specific_settings": {
     "gecko": {
@@ -33,6 +33,7 @@
         "https://www.algogym.ru/*",
         "http://algogym.ru/*"
       ],
+      "type": "module",
       "js": ["content.js"],
       "run_at": "document_start"
     }
