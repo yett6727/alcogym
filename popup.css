@@ -63,6 +63,18 @@ h1 {
   cursor: pointer;
 }
 
+.switch-row + .switch-row {
+  margin-top: 10px;
+}
+
+#cringe:checked + .slider {
+  background: #d62828;
+}
+
+#cringe:focus-visible + .slider {
+  outline-color: #ff6b6b;
+}
+
 .switch-row b {
   display: block;
   font-size: 12px;
@@ -124,6 +136,13 @@ h1 {
 .switch input:focus-visible + .slider {
   outline: 2px solid var(--purple-dark);
   outline-offset: 2px;
+}
+
+.theme-note {
+  margin: 10px 2px 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .visit {
