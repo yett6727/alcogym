@@ -33,8 +33,7 @@
         "https://www.algogym.ru/*",
         "http://algogym.ru/*"
       ],
-      "type": "module",
-      "js": ["content.js"],
+      "js": ["js/cat.js", "content.js"],
       "run_at": "document_start"
     }
   ],

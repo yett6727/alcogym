@@ -11,7 +11,7 @@ const CAT_PAUSE_MS = 2500;
 const CAT_PATROL_RIGHT_FRACTION = 0.3;
 
 /* Cat patrol: bottom-of-screen cat + wandering mouse + catch logic. */
-export let catEnabled = false;
+let catEnabled = false;
 let cat = null;
 let catMouse = null;
 let catFrame = 0;
@@ -66,12 +66,12 @@ function catPatrolMaxX() {
 
 function catPatrolSpeedForLeg() {
   // Random per-leg speed so the patrol feels playful instead of robotic.
-  catPatrolSpeed = 0.5 + Math.random();
+  catPatrolSpeed = 2 + Math.random() * 4;
   return catPatrolSpeed;
 }
 
-export function startCatPatrol() {
-  if (!catEnabled) return;
+function startCatPatrol() {
+  if (catEnabled) return;
   catEnabled = true;
   if (!document.body) {
     document.addEventListener("DOMContentLoaded", startCatPatrol, { once: true });
@@ -192,4 +192,6 @@ function spawnCatMouse() {
   catMovingToMouse = true;
   catTargetX = catMouseX;
 }
+
+window.alcogymCatPatrol = { start: startCatPatrol, stop: stopCatPatrol };
 

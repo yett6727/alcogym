@@ -1,12 +1,14 @@
 /* AlcoGym — rebrands algogym.ru in place. */
 
-import { catEnabled, startCatPatrol } from "./js/cat.js";
-
 (() => {
   "use strict";
   
   const BEER = "🍺";
   const STYLE_ID = "alcogym-style";
+
+  // Cat patrol: the engine lives in js/cat.js and is toggled via
+  // window.alcogymCatPatrol. This flag remembers the stored preference.
+  let catEnabled = true;
 
   const AUTH_EYEBROW = "ПОНЯТЬ. ПРОПИТЬ. ЗАБЫТЬ.";
   const HANGOVER_ICON =
@@ -1784,7 +1786,7 @@ import { catEnabled, startCatPatrol } from "./js/cat.js";
     fixAuthIntro();
     enrichCatalog(document);
 
-    if (catEnabled) startCatPatrol();
+    if (catEnabled && window.alcogymCatPatrol) window.alcogymCatPatrol.start();
 
     observer.observe(document.documentElement, {
       childList: true,
@@ -1820,11 +1822,9 @@ import { catEnabled, startCatPatrol } from "./js/cat.js";
     }
 
     if (changes.cat) {
-      if (changes.cat.newValue === true) {
-        if (enabled) startCatPatrol();
-      } else {
-        stopCatPatrol();
-      }
+      catEnabled = changes.cat.newValue === true;
+      if (catEnabled && window.alcogymCatPatrol) window.alcogymCatPatrol.start();
+      if (!catEnabled) window.alcogymCatPatrol?.stop();
     }
 
     if (!changes.enabled) return;
