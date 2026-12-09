@@ -24,6 +24,7 @@ let catSpawnTimer = 0;
 let catPaused = false;
 let catPauseTimer = 0;
 let catPatrolSpeed = CAT_SPEED_PX;
+let intervalMinorSpeed = -1;
 
 /* ---------------------------------------------------------------- */
 /* Cat patrol: bottom-of-screen cat that walks side to side           */
@@ -66,17 +67,26 @@ function catPatrolMaxX() {
 
 function catPatrolSpeedForLeg() {
   // Random per-leg speed so the patrol feels playful instead of robotic.
-  catPatrolSpeed = 2 + Math.random() * 4;
+  catPatrolSpeed = 1 + Math.random();
+  // console.log(catPatrolSpeed);
   return catPatrolSpeed;
+}
+
+function minorChangeCatSpeed() {
+  catPatrolSpeed += 0.2 * [1, -1][Number(Math.random() > 0.5)];
+  catPatrolSpeed = Math.min(Math.max(catPatrolSpeed, 0.5), 1.5);
+  // console.log(catPatrolSpeed);
 }
 
 function startCatPatrol() {
   if (catEnabled) return;
-  catEnabled = true;
   if (!document.body) {
+    // Still at document_start: wait for the body before marking the patrol as
+    // started, otherwise the guard above aborts the deferred retry.
     document.addEventListener("DOMContentLoaded", startCatPatrol, { once: true });
     return;
   }
+  catEnabled = true;
   injectCatStyle();
   cat = document.getElementById(CAT_ID);
   if (!cat) {
@@ -92,6 +102,7 @@ function startCatPatrol() {
   catMovingToMouse = false;
   catMouseX = 0;
   catPatrolSpeed = catPatrolSpeedForLeg();
+  intervalMinorSpeed = setInterval(minorChangeCatSpeed, 1000);
   catTargetX = catDirection === 1 ? catPatrolMaxX() : 0;
   cat.style.transform = catDirection === 1 ? `translateX(${catX}px) scaleX(-1)` : `translateX(${catX}px)`;
   catFrame = requestAnimationFrame(catTick);
@@ -110,6 +121,10 @@ function stopCatPatrol() {
   cat?.remove();
   cat = null;
   catMouse?.remove();
+  if (intervalMinorSpeed !== -1) {
+    clearInterval(intervalMinorSpeed);
+    intervalMinorSpeed = -1;
+  }
   catMouse = null;
 }
 
@@ -157,8 +172,10 @@ function catchCatMouse() {
   catPaused = true;
   if (catPauseTimer) clearTimeout(catPauseTimer);
   catPauseTimer = setTimeout(() => {
+    // The animation loop keeps running while paused, so just clear the flag.
+    // Scheduling another frame here used to add a second concurrent loop on
+    // every catch, making the cat accelerate without any speed change.
     catPaused = false;
-    if (cat && catEnabled) catFrame = requestAnimationFrame(catTick);
     if (cat && catEnabled) cat.textContent = "🐈";
   }, CAT_PAUSE_MS);
 }
