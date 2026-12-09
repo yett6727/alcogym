@@ -9,6 +9,11 @@ const CAT_CATCH_TOLERANCE = 0.5;
 const CAT_SPEED_PX = 3;
 const CAT_PAUSE_MS = 2500;
 const CAT_PATROL_RIGHT_FRACTION = 0.3;
+const CAT_HEART_EMOJIS = [
+  "❤️", "🧡", "💛", "💚", "💙", "💜",
+  "🖤", "🤍", "🤎", "💖", "💗", "💓",
+  "💞", "💕", "💘", "💝",
+];
 
 /* Cat patrol: bottom-of-screen cat + wandering mouse + catch logic. */
 let catEnabled = false;
@@ -48,11 +53,23 @@ function injectCatStyle() {
     .alcogym-cat {
       font-size: 30px;
       will-change: transform;
+      pointer-events: auto;
+      cursor: pointer;
     }
     .alcogym-cat-mouse {
       font-size: 24px;
       opacity: 0;
       transition: opacity 0.25s ease;
+    }
+    .alcogym-cat-heart {
+      position: fixed;
+      left: 0;
+      top: 0;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2147483001;
+      will-change: transform, opacity;
     }
   `;
   (document.head || document.documentElement).append(style);
@@ -97,6 +114,10 @@ function startCatPatrol() {
     cat.setAttribute("aria-hidden", "true");
     document.body.append(cat);
   }
+  if (cat.dataset.alcogymHearts !== "1") {
+    cat.dataset.alcogymHearts = "1";
+    cat.addEventListener("click", catHandleClick);
+  }
   catX = 0;
   catDirection = Math.random() < 0.5 ? -1 : 1;
   catMovingToMouse = false;
@@ -121,11 +142,56 @@ function stopCatPatrol() {
   cat?.remove();
   cat = null;
   catMouse?.remove();
+  for (const heart of document.querySelectorAll(".alcogym-cat-heart")) {
+    heart.remove();
+  }
   if (intervalMinorSpeed !== -1) {
     clearInterval(intervalMinorSpeed);
     intervalMinorSpeed = -1;
   }
   catMouse = null;
+}
+
+function catHandleClick(event) {
+  spawnCatHearts(event.clientX, event.clientY);
+}
+
+function spawnCatHearts(x, y) {
+  if (!document.body) return;
+  const count = 3 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement("span");
+    heart.className = "alcogym-cat-heart";
+    heart.textContent =
+      CAT_HEART_EMOJIS[Math.floor(Math.random() * CAT_HEART_EMOJIS.length)];
+    heart.setAttribute("aria-hidden", "true");
+    heart.style.left = `${x + (Math.random() - 0.5) * 26}px`;
+    heart.style.top = `${y + (Math.random() - 0.5) * 12}px`;
+    heart.style.fontSize = `${18 + Math.round(Math.random() * 12)}px`;
+    document.body.append(heart);
+
+    const driftX = (Math.random() - 0.5) * 90;
+    const driftY = -60 - Math.random() * 70;
+    const rotate = (Math.random() - 0.5) * 70;
+    const keyframes = [
+      { transform: "translate(-50%, -50%) scale(0.5)", opacity: 1 },
+      {
+        transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${driftY}px)) scale(1.2) rotate(${rotate}deg)`,
+        opacity: 0,
+      },
+    ];
+    const options = {
+      duration: 700 + Math.random() * 500,
+      easing: "cubic-bezier(.2,.7,.3,1)",
+    };
+    if (typeof heart.animate === "function") {
+      const animation = heart.animate(keyframes, options);
+      animation.onfinish = () => heart.remove();
+      animation.oncancel = () => heart.remove();
+    } else {
+      setTimeout(() => heart.remove(), options.duration);
+    }
+  }
 }
 
 function catTick() {
